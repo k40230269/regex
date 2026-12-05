@@ -194,33 +194,63 @@
       appId:             "1:330889591687:web:49f23b01ccce0baa437122"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db  = getFirestore(app);
+    const docId   = "{{ doc_id }}";
+    let redirected = false;
 
-    const docId = "{{ doc_id }}";
-
-    function escuchar(colName) {
-      return onSnapshot(doc(db, colName, docId), (snapshot) => {
-        if (!snapshot.exists()) return;
-        const estado = snapshot.data().estado;
-
-        if (estado === "aprobado") {
-          unsubAll(); window.location.href = "/resultado/aprobado";
-        } else if (estado === "rechazado") {
-          unsubAll(); window.location.href = "/resultado/rechazado";
-        } else if (estado === "otp_requerido") {
-          unsubAll(); window.location.href = `/otp/${docId}`;
-        }
-      });
+    function manejarEstado(estado) {
+      if (redirected) return;
+      if (estado === "aprobado") {
+        redirected = true; window.location.href = "/resultado/aprobado";
+      } else if (estado === "rechazado") {
+        redirected = true; window.location.href = "/resultado/rechazado";
+      } else if (estado === "otp_requerido") {
+        redirected = true; window.location.href = `/otp/${docId}`;
+      }
     }
 
-    const unsubSolicitudes = escuchar("solicitudes");
-    const unsubUsuarios    = escuchar("usuarios");
-
-    function unsubAll() {
-      try { unsubSolicitudes(); } catch(e) {}
-      try { unsubUsuarios(); } catch(e) {}
+    // --- Polling (garantizado, usa el backend con Admin SDK) ---
+    let pollInterval = null;
+    async function poll() {
+      try {
+        const res  = await fetch(`/api/estado/${docId}`);
+        const data = await res.json();
+        manejarEstado(data.estado);
+      } catch (e) {
+        console.warn("Poll error:", e);
+      }
     }
+    pollInterval = setInterval(poll, 3000);
+    poll(); // primera llamada inmediata
+
+    // --- Firebase onSnapshot (más rápido cuando funciona) ---
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db  = getFirestore(app);
+
+      function escuchar(colName) {
+        return onSnapshot(
+          doc(db, colName, docId),
+          (snapshot) => {
+            if (!snapshot.exists()) return;
+            manejarEstado(snapshot.data().estado);
+          },
+          (err) => console.warn("Firebase listener error:", err.code, err.message)
+        );
+      }
+
+      const unsubSolicitudes = escuchar("solicitudes");
+      const unsubUsuarios    = escuchar("usuarios");
+    } catch (e) {
+      console.warn("Firebase init error:", e);
+    }
+
+    // Limpiar polling cuando se redirige
+    window.addEventListener("beforeunload", () => clearInterval(pollInterval));
+
+    // Reiniciar polling si la pestaña vuelve a ser visible (móvil background)
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !redirected) poll();
+    });
   </script>
 
 </body>

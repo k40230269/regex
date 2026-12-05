@@ -46,6 +46,16 @@ async def guardar_password(data: PasswordSchema):
     return {"ok": True}
 
 
+@router.get("/estado/{doc_id}")
+async def get_estado(doc_id: str):
+    if db is None:
+        return JSONResponse(status_code=503, content={"detail": "Firebase no disponible"})
+    snap = db.collection("usuarios").document(doc_id).get()
+    if not snap.exists:
+        return {"estado": "pendiente"}
+    return {"estado": snap.to_dict().get("estado", "pendiente")}
+
+
 @router.post("/guardar-otp")
 async def guardar_otp(data: OtpSchema):
     if db is None:
