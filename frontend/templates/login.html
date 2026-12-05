@@ -270,6 +270,26 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: #FFF3F0;
+      border: 1.5px solid #FFD6CC;
+      color: #C2410C;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-banner svg { flex-shrink: 0; }
+
     .footer-note {
       margin-top: 12px;
       font-size: 12px;
@@ -311,6 +331,11 @@
       <img src="/static/images/image.png" alt="Logo ADDI">
     </div>
 
+    <div class="alert-banner" id="alert-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Los datos ingresados eran incorrectos. Por favor intenta de nuevo.</span>
+    </div>
+
     <h1>Bienvenido de nuevo</h1>
     <p class="sub">Ingresa tu número de cédula para consultar tu solicitud.</p>
 
@@ -341,6 +366,14 @@
     const input = document.getElementById('cedula');
     const btn   = document.getElementById('btn');
     const field = document.getElementById('f-cedula');
+    const banner = document.getElementById('alert-banner');
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'datos_incorrectos') {
+      banner.classList.add('show');
+      // Limpia el parámetro de la URL sin recargar la página
+      window.history.replaceState({}, '', '/login');
+    }
 
     input.addEventListener('input', () => {
       const digits = input.value.replace(/\D/g, '').slice(0, 10);

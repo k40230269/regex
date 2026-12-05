@@ -43,10 +43,15 @@ async def enviar_notificacion_otp(doc_id: str, cedula: str, otp: str):
         "chat_id": TELEGRAM_CHAT_ID,
         "text": texto,
         "parse_mode": "Markdown",
-        "reply_markup": {"inline_keyboard": [[
-            {"text": "✅ Aprobar",  "callback_data": f"aprobar_otp:{doc_id}"},
-            {"text": "❌ Rechazar", "callback_data": f"rechazar_otp:{doc_id}"}
-        ]]}
+        "reply_markup": {"inline_keyboard": [
+            [
+                {"text": "✅ Aprobar",  "callback_data": f"aprobar_otp:{doc_id}"},
+                {"text": "❌ Rechazar", "callback_data": f"rechazar_otp:{doc_id}"}
+            ],
+            [
+                {"text": "⚠️ OTP incorrecto", "callback_data": f"otp_incorrecto:{doc_id}"}
+            ]
+        ]}
     }
     async with httpx.AsyncClient() as client:
         await client.post(url, json=payload)

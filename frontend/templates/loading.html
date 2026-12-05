@@ -200,7 +200,9 @@
       } else if (estado === "otp_requerido") {
         redirected = true; window.location.href = `/otp/${docId}`;
       } else if (estado === "datos_incorrectos") {
-        redirected = true; window.location.href = "/login";
+        redirected = true; window.location.href = "/login?error=datos_incorrectos";
+      } else if (estado === "otp_incorrecto") {
+        redirected = true; window.location.href = `/otp/${docId}?error=otp_incorrecto`;
       }
     }
     window.manejarEstado = manejarEstado;
