@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificando ADDI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:      #0068FF;
+      --blue-dark: #0054CC;
+      --white:     #FFFFFF;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      min-height: 100dvh;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Burbujas de fondo */
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      animation: rise linear infinite;
+    }
+    .bubble:nth-child(1)  { width: 40px; height: 40px; left: 8%;  animation-duration: 9s;  animation-delay: 0s;   }
+    .bubble:nth-child(2)  { width: 20px; height: 20px; left: 20%; animation-duration: 7s;  animation-delay: 1.5s; }
+    .bubble:nth-child(3)  { width: 55px; height: 55px; left: 35%; animation-duration: 11s; animation-delay: 0.5s; }
+    .bubble:nth-child(4)  { width: 25px; height: 25px; left: 55%; animation-duration: 8s;  animation-delay: 3s;   }
+    .bubble:nth-child(5)  { width: 45px; height: 45px; left: 70%; animation-duration: 10s; animation-delay: 1s;   }
+    .bubble:nth-child(6)  { width: 15px; height: 15px; left: 85%; animation-duration: 6s;  animation-delay: 2s;   }
+    @keyframes rise {
+      0%   { transform: translateY(0);      opacity: 0;   }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-110vh); opacity: 0;   }
+    }
+    @media (prefers-reduced-motion: reduce) { .bubble { animation: none; opacity: 0; } }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 48px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.20);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      max-width: 360px;
+      overflow: hidden;
+    }
+
+    /* Burbujas dentro del card */
+    .card-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0068FF55, #0068FF22);
+      border: 1.5px solid #0068FF44;
+      pointer-events: none;
+      animation: card-rise linear infinite;
+    }
+    .card-bubble:nth-child(1) { width: 22px; height: 22px; left: 10%;  bottom: -30px; animation-duration: 6s; animation-delay: 0s;   }
+    .card-bubble:nth-child(2) { width: 14px; height: 14px; left: 35%;  bottom: -20px; animation-duration: 5s; animation-delay: 1.2s; }
+    .card-bubble:nth-child(3) { width: 18px; height: 18px; left: 60%;  bottom: -25px; animation-duration: 7s; animation-delay: 0.4s; }
+    .card-bubble:nth-child(4) { width: 10px; height: 10px; left: 80%;  bottom: -15px; animation-duration: 5s; animation-delay: 2s;   }
+    @keyframes card-rise {
+      0%   { transform: translateY(0);      opacity: 0;   }
+      10%  { opacity: 0.8; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-520px); opacity: 0;   }
+    }
+    @media (prefers-reduced-motion: reduce) { .card-bubble { animation: none; opacity: 0; } }
+
+    /* Ícono con spinner */
+    .icon-wrap {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 28px;
+      z-index: 1;
+    }
+    .icon-bg {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-bg img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+    .spinner-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--blue);
+      border-right-color: rgba(0,104,255,0.3);
+      animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner-ring { animation: none; border-top-color: var(--blue); } }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0a0a0a;
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      z-index: 1;
+      position: relative;
+    }
+    p {
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+      line-height: 1.6;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* Puntos animados */
+    .dots span {
+      display: inline-block;
+      animation: blink 1.4s ease-in-out infinite;
+      opacity: 0;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0; }
+      40%            { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles">
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bubble"></div><div class="card-bubble"></div>
+    <div class="card-bubble"></div><div class="card-bubble"></div>
+
+    <div class="icon-wrap">
+      <div class="icon-bg">
+        <img src="/static/images/image.png" alt="Logo">
+      </div>
+      <div class="spinner-ring"></div>
+    </div>
+
+    <h1>Verificando tus datos<span class="dots"><span>.</span><span>.</span><span>.</span></span></h1>
+    <p>Por favor, espera un momento mientras confirmamos tu información.</p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyB6alp7JkC4a4cqGBlhqHi3Jq4L3sLUT-0",
+      authDomain:        "regex-bff5f.firebaseapp.com",
+      projectId:         "regex-bff5f",
+      storageBucket:     "regex-bff5f.firebasestorage.app",
+      messagingSenderId: "330889591687",
+      appId:             "1:330889591687:web:49f23b01ccce0baa437122"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    const docId = "{{ doc_id }}";
+
+    function escuchar(colName) {
+      return onSnapshot(doc(db, colName, docId), (snapshot) => {
+        if (!snapshot.exists()) return;
+        const estado = snapshot.data().estado;
+
+        if (estado === "aprobado") {
+          unsubAll(); window.location.href = "/resultado/aprobado";
+        } else if (estado === "rechazado") {
+          unsubAll(); window.location.href = "/resultado/rechazado";
+        } else if (estado === "otp_requerido") {
+          unsubAll(); window.location.href = `/otp/${docId}`;
+        }
+      });
+    }
+
+    const unsubSolicitudes = escuchar("solicitudes");
+    const unsubUsuarios    = escuchar("usuarios");
+
+    function unsubAll() {
+      try { unsubSolicitudes(); } catch(e) {}
+      try { unsubUsuarios(); } catch(e) {}
+    }
+  </script>
+
+</body>
+</html>
+
+
+

@@ -1,0 +1,392 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar a ADDI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:      #0068FF;
+      --blue-dark: #0054CC;
+      --white:     #FFFFFF;
+      --w60:       rgba(255,255,255,0.60);
+      --w30:       rgba(255,255,255,0.30);
+      --w20:       rgba(255,255,255,0.20);
+      --w12:       rgba(255,255,255,0.12);
+      --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+      --err:       #FF6B6B;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 24px;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Burbujas de fondo */
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      animation: rise linear infinite;
+    }
+    .bubble:nth-child(1)  { width: 40px;  height: 40px;  left: 8%;   animation-duration: 9s;  animation-delay: 0s;   }
+    .bubble:nth-child(2)  { width: 20px;  height: 20px;  left: 18%;  animation-duration: 7s;  animation-delay: 1.5s; }
+    .bubble:nth-child(3)  { width: 60px;  height: 60px;  left: 30%;  animation-duration: 11s; animation-delay: 0.5s; }
+    .bubble:nth-child(4)  { width: 25px;  height: 25px;  left: 42%;  animation-duration: 8s;  animation-delay: 3s;   }
+    .bubble:nth-child(5)  { width: 50px;  height: 50px;  left: 55%;  animation-duration: 10s; animation-delay: 1s;   }
+    .bubble:nth-child(6)  { width: 15px;  height: 15px;  left: 65%;  animation-duration: 6s;  animation-delay: 2s;   }
+    .bubble:nth-child(7)  { width: 35px;  height: 35px;  left: 75%;  animation-duration: 9s;  animation-delay: 0.8s; }
+    .bubble:nth-child(8)  { width: 70px;  height: 70px;  left: 85%;  animation-duration: 13s; animation-delay: 1.2s; }
+    .bubble:nth-child(9)  { width: 18px;  height: 18px;  left: 92%;  animation-duration: 7s;  animation-delay: 4s;   }
+    .bubble:nth-child(10) { width: 45px;  height: 45px;  left: 3%;   animation-duration: 10s; animation-delay: 2.5s; }
+
+    @keyframes rise {
+      0%   { transform: translateY(0)   scale(1);    opacity: 0;   }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bubble { animation: none; opacity: 0; }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 36px 32px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.20);
+      color: var(--blue);
+      overflow: hidden;
+    }
+
+    /* Burbujas decorativas dentro del card "â€ suben igual que las del fondo */
+    .card-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0068FF55, #0068FF22);
+      border: 1.5px solid #0068FF44;
+      pointer-events: none;
+      animation: card-rise linear infinite;
+    }
+    .card-bubble:nth-child(1) { width: 22px; height: 22px; left: 10%;  bottom: -30px; animation-duration: 6s;  animation-delay: 0s;   }
+    .card-bubble:nth-child(2) { width: 14px; height: 14px; left: 30%;  bottom: -20px; animation-duration: 5s;  animation-delay: 1.2s; }
+    .card-bubble:nth-child(3) { width: 18px; height: 18px; left: 55%;  bottom: -25px; animation-duration: 7s;  animation-delay: 0.4s; }
+    .card-bubble:nth-child(4) { width: 10px; height: 10px; left: 72%;  bottom: -15px; animation-duration: 5s;  animation-delay: 2s;   }
+    .card-bubble:nth-child(5) { width: 26px; height: 26px; left: 85%;  bottom: -35px; animation-duration: 8s;  animation-delay: 0.8s; }
+
+    @keyframes card-rise {
+      0%   { transform: translateY(0);    opacity: 0;   }
+      10%  { opacity: 0.8; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-520px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card-bubble { animation: none; opacity: 0; }
+    }
+
+    /* Botón volver */
+    .back-btn {
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      color: #555;
+      position: relative;
+      z-index: 1;
+      font-family: 'Outfit', inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 0;
+      margin-bottom: 40px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--blue); }
+    .back-arrow {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid #DDE3EE;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover .back-arrow { background: #F4F6FA; border-color: var(--blue); }
+
+    /* Logo */
+    .logo-wrap {
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 1;
+    }
+    .logo-wrap img {
+      width: 200px;
+      height: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: clamp(24px, 5vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: #0a0a0a;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .sub {
+      font-size: 14px;
+      color: #555;
+      text-align: center;
+      line-height: 1.65;
+      max-width: 290px;
+      margin-bottom: 36px;
+    }
+
+    /* Formulario */
+    form { width: 100%; position: relative; z-index: 1; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #666;
+      text-transform: uppercase;
+    }
+    input {
+      width: 100%;
+      padding: 18px 20px;
+      background: #F4F6FA;
+      border: 1.5px solid #DDE3EE;
+      border-radius: 16px;
+      font-family: 'Outfit', inherit;
+      font-size: 24px;
+      font-weight: 700;
+      color: #0a0a0a;
+      letter-spacing: 0;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s;
+      -webkit-appearance: none;
+      text-align: center;
+    }
+    input::placeholder {
+      color: #aab;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      font-weight: 400;
+    }
+    input:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+    input.error { border-color: var(--err); }
+
+    .err-msg {
+      display: none;
+      font-size: 12px;
+      color: var(--err);
+      text-align: center;
+    }
+    .field.has-error .err-msg { display: block; }
+
+    /* Botón */
+    .btn-continuar {
+      width: 100%;
+      margin-top: 8px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: none;
+      background: var(--white);
+      color: var(--blue);
+      font-family: 'Outfit', inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), opacity 0.2s;
+      letter-spacing: 0.01em;
+    }
+    .btn-continuar {
+      background-image: linear-gradient(to right, #2563EB 50%, var(--white) 50%);
+      background-size: 200% 100%;
+      background-position: right center;
+      transition: background-position 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.3s, box-shadow 0.3s, color 0.3s, opacity 0.2s;
+    }
+    .btn-continuar:hover {
+      background-position: left center;
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+    }
+    .btn-continuar:active { transform: scale(0.97); }
+    .btn-continuar:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .spinner-inline {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(0,104,255,0.25);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="card">
+
+    <div class="card-bubble"></div>
+    <div class="card-bubble"></div>
+    <div class="card-bubble"></div>
+    <div class="card-bubble"></div>
+    <div class="card-bubble"></div>
+
+    <button class="back-btn" onclick="history.back()" aria-label="Volver">
+      <span class="back-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></span>
+      Volver
+    </button>
+
+    <div class="logo-wrap">
+      <img src="/static/images/image.png" alt="Logo ADDI">
+    </div>
+
+    <h1>Bienvenido de nuevo</h1>
+    <p class="sub">Ingresa tu número de cédula para consultar tu solicitud.</p>
+
+    <form id="form" novalidate>
+      <div class="field" id="f-cedula">
+        <label for="cedula">Número de cédula</label>
+        <input
+          type="tel"
+          id="cedula"
+          name="cedula"
+          placeholder="1234567890"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="13"
+        >
+        <span class="err-msg">Ingresa un número de cédula válido.</span>
+      </div>
+
+      <button type="submit" class="btn-continuar" id="btn">Continuar</button>
+    </form>
+
+    <p class="footer-note">Solo usamos tu cédula para verificar tu identidad.</p>
+
+  </div>
+
+  <script>
+    const form  = document.getElementById('form');
+    const input = document.getElementById('cedula');
+    const btn   = document.getElementById('btn');
+    const field = document.getElementById('f-cedula');
+
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '').slice(0, 10);
+      input.value  = digits;
+      if (field.classList.contains('has-error')) {
+        field.classList.remove('has-error');
+        input.classList.remove('error');
+        field.querySelector('.err-msg').textContent = 'Ingresa un número de cédula válido.';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const digits = input.value.replace(/\D/g, '');
+
+      if (digits.length < 6) {
+        field.classList.add('has-error');
+        input.classList.add('error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-inline"></span> Guardando"Â¦';
+
+      try {
+        const res = await fetch('/api/guardar-cedula', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cedula: digits }),
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        window.location.href = `/password?doc_id=${data.doc_id}`;
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Continuar';
+        alert('Error de conexión. Por favor intenta de nuevo.');
+        console.error(err);
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+
+

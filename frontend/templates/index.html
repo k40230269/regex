@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADDI | Bienvenido</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:      #0068FF;
+      --blue-dark: #0054CC;
+      --white:     #FFFFFF;
+      --w50:       rgba(255,255,255,0.50);
+      --w20:       rgba(255,255,255,0.20);
+      --w12:       rgba(255,255,255,0.12);
+      --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body {
+      min-height: 100dvh;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 36px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-align: center;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    /* ── Carrusel ── */
+    .carousel { width: 100%; position: relative; }
+    .slides-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      border-radius: 20px;
+    }
+    .slides-track::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+    .slide img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      border-radius: 20px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      transition: width 0.35s var(--ease), background 0.35s var(--ease);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+    .dot.active { width: 22px; background: var(--white); }
+
+    /* ── Texto dinámico ── */
+    .slide-text { margin-top: 24px; width: 100%; min-height: 120px; }
+    .slide-title {
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      margin-bottom: 10px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .slide-body {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--w50);
+      text-wrap: pretty;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .slide-text.fading .slide-title,
+    .slide-text.fading .slide-body { opacity: 0; transform: translateY(6px); }
+
+    /* ── Botones ── */
+    .cta-group {
+      margin-top: 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-family: 'Outfit', inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .btn-primary {
+      background: var(--white);
+      color: var(--blue);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--blue);
+      border: none;
+    }
+    .btn {
+      background-image: linear-gradient(to right, #2563EB 50%, var(--white) 50%);
+      background-size: 200% 100%;
+      background-position: right center;
+      transition: background-position 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.3s, box-shadow 0.3s, color 0.3s;
+    }
+    .btn:hover {
+      background-position: left center;
+      color: var(--white);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 32px rgba(0,0,0,0.18);
+    }
+
+    /* ── Desktop ── */
+    @media (min-width: 900px) {
+      .page {
+        max-width: 1200px;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+        grid-template-areas: "logo right" "carousel right";
+        align-items: start;
+        padding: 56px 72px;
+        gap: 0 60px;
+      }
+      .logo      { grid-area: logo; margin-bottom: 32px; font-size: 28px; align-self: end; justify-self: center; }
+      .carousel  { grid-area: carousel; max-width: 480px; align-self: start; }
+      .slide img { border-radius: 24px; }
+      /* columna derecha: flex column centrado verticalmente */
+      .slide-text {
+        grid-area: right;
+        grid-row: 1 / 3;
+        margin-top: 0;
+        min-height: auto;
+        align-self: center;
+      }
+      .slide-title { font-size: clamp(28px, 3vw, 40px); }
+      .slide-body  { font-size: 16px; margin-bottom: 32px; }
+      .cta-group {
+        margin-top: 0;
+        padding-top: 0;
+        flex-direction: row;
+        gap: 12px;
+      }
+      .btn { width: auto; padding: 16px 32px; font-size: 15px; }
+      .dots { justify-content: flex-start; margin-top: 16px; }
+    }
+    @media (min-width: 1200px) {
+      .page { padding: 72px 100px; gap: 0 80px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .anim { opacity: 0; transform: translateY(20px); }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+
+  <div class="logo anim" data-d="0">ADDI</div>
+
+  <div class="carousel anim" data-d="60">
+    <div class="slides-track" id="track">
+      <div class="slide"><img src="/static/images/1.jpeg" alt="Mujer joven comprando con ADDI"></div>
+      <div class="slide"><img src="/static/images/2.jpeg" alt="Hombre joven disfrutando sus compras"></div>
+      <div class="slide"><img src="/static/images/3.jpeg" alt="Pareja comprando juntos con ADDI"></div>
+      <div class="slide"><img src="/static/images/4.jpeg" alt="Mujer sonriendo con sus compras"></div>
+      <div class="slide"><img src="/static/images/5.jpeg" alt="Hombre elegante comprando con ADDI"></div>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="slide-text anim" id="slideText" data-d="120">
+    <h1 class="slide-title" id="slideTitle"></h1>
+    <p class="slide-body" id="slideBody"></p>
+    <div class="cta-group anim" data-d="180">
+      <button class="btn btn-primary" onclick="location.href='/login'">Soy cliente</button>
+      <button class="btn btn-secondary" onclick="location.href='https://co.addi.com/'">Quiero ser cliente</button>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const slides = [
+    { title: "¡Eso que tanto quieres puede ser tuyo hoy!", body: "Con ADDI, no tienes que esperar para comprar lo que siempre has querido. Solicita tu crédito desde tu celular, descubre tu cupo y disfruta pagando en cuotas." },
+    { title: "Compra hoy y paga a tu ritmo. ¡Así de fácil!", body: "Descubre una nueva forma de hacer tus compras con ADDI. Solicita tu crédito de manera digital, sin trámites complicados y desde la comodidad de tu celular." },
+    { title: "¡No dejes para mañana lo que puedes estrenar hoy!", body: "Con ADDI puedes financiar tus compras y pagarlas en cómodas cuotas. Disfruta de una experiencia digital, sencilla y práctica." },
+    { title: "¡No dejes para mañana lo que puedes estrenar hoy!", body: "Con ADDI puedes financiar tus compras y pagarlas en cómodas cuotas. Disfruta de una experiencia digital, sencilla y práctica." },
+    { title: "¿Listo para comprar eso que tanto te gusta?", body: "Con ADDI, tus próximas compras están más cerca. Solicita tu crédito directamente desde tu celular y descubre las opciones de financiación disponibles para ti." }
+  ];
+
+  const track    = document.getElementById('track');
+  const dotsWrap = document.getElementById('dots');
+  const titleEl  = document.getElementById('slideTitle');
+  const bodyEl   = document.getElementById('slideBody');
+  const textWrap = document.getElementById('slideText');
+  let current = 0, autoTimer = null;
+
+  const dotEls = slides.map((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'dot' + (i === 0 ? ' active' : '');
+    btn.addEventListener('click', () => goTo(i, true));
+    dotsWrap.appendChild(btn);
+    return btn;
+  });
+
+  function updateText(idx) {
+    textWrap.classList.add('fading');
+    setTimeout(() => {
+      titleEl.textContent = slides[idx].title;
+      bodyEl.textContent  = slides[idx].body;
+      textWrap.classList.remove('fading');
+    }, 220);
+  }
+
+  function goTo(idx, resetTimer = false) {
+    if (idx === current) return;
+    dotEls[current].classList.remove('active');
+    current = ((idx % slides.length) + slides.length) % slides.length;
+    dotEls[current].classList.add('active');
+    track.scrollTo({ left: track.clientWidth * current, behavior: 'smooth' });
+    updateText(current);
+    if (resetTimer) startAuto();
+  }
+
+  function startAuto() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => goTo(current + 1), 4000);
+  }
+
+  let scrollDebounce;
+  track.addEventListener('scroll', () => {
+    clearTimeout(scrollDebounce);
+    scrollDebounce = setTimeout(() => {
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (idx !== current) {
+        dotEls[current].classList.remove('active');
+        current = idx;
+        dotEls[current].classList.add('active');
+        updateText(current);
+        startAuto();
+      }
+    }, 80);
+  }, { passive: true });
+
+  track.addEventListener('pointerdown', () => clearInterval(autoTimer), { passive: true });
+  track.addEventListener('pointerup',   () => startAuto(), { passive: true });
+
+  titleEl.textContent = slides[0].title;
+  bodyEl.textContent  = slides[0].body;
+  startAuto();
+
+  const mm = gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    document.querySelectorAll('.anim').forEach(el => {
+      gsap.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, delay: parseInt(el.dataset.d || 0) / 1000, ease: 'power3.out' });
+    });
+  });
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    document.querySelectorAll('.anim').forEach(el => { el.style.opacity = '1'; el.style.transform = ''; });
+  });
+</script>
+</body>
+</html>

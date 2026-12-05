@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Código OTP ADDI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:      #0068FF;
+      --blue-dark: #0054CC;
+      --white:     #FFFFFF;
+      --err:       #FF6B6B;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      min-height: 100dvh;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Burbujas fondo */
+    .bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bubble  { position: absolute; bottom: -120px; border-radius: 50%; background: rgba(255,255,255,0.08); animation: rise linear infinite; }
+    .bubble:nth-child(1)  { width:40px;  height:40px;  left:8%;  animation-duration:9s;  animation-delay:0s;   }
+    .bubble:nth-child(2)  { width:20px;  height:20px;  left:18%; animation-duration:7s;  animation-delay:1.5s; }
+    .bubble:nth-child(3)  { width:60px;  height:60px;  left:30%; animation-duration:11s; animation-delay:0.5s; }
+    .bubble:nth-child(4)  { width:25px;  height:25px;  left:42%; animation-duration:8s;  animation-delay:3s;   }
+    .bubble:nth-child(5)  { width:50px;  height:50px;  left:55%; animation-duration:10s; animation-delay:1s;   }
+    .bubble:nth-child(6)  { width:15px;  height:15px;  left:65%; animation-duration:6s;  animation-delay:2s;   }
+    .bubble:nth-child(7)  { width:35px;  height:35px;  left:75%; animation-duration:9s;  animation-delay:0.8s; }
+    .bubble:nth-child(8)  { width:70px;  height:70px;  left:85%; animation-duration:13s; animation-delay:1.2s; }
+    .bubble:nth-child(9)  { width:18px;  height:18px;  left:92%; animation-duration:7s;  animation-delay:4s;   }
+    .bubble:nth-child(10) { width:45px;  height:45px;  left:3%;  animation-duration:10s; animation-delay:2.5s; }
+    @keyframes rise {
+      0%  { transform:translateY(0);      opacity:0;   }
+      10% { opacity:1; }
+      90% { opacity:0.6; }
+      100%{ transform:translateY(-110vh); opacity:0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .bubble { animation:none; opacity:0; } }
+
+    /* Card */
+    .card {
+      width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center;
+      position: relative; z-index: 1;
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 36px 32px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.20);
+      overflow: hidden;
+    }
+
+    /* Burbujas card */
+    .card-bubble {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, #0068FF55, #0068FF22);
+      border: 1.5px solid #0068FF44;
+      pointer-events: none;
+      animation: card-rise linear infinite;
+    }
+    .card-bubble:nth-child(1) { width:22px; height:22px; left:10%;  bottom:-30px; animation-duration:6s; animation-delay:0s;   }
+    .card-bubble:nth-child(2) { width:14px; height:14px; left:30%;  bottom:-20px; animation-duration:5s; animation-delay:1.2s; }
+    .card-bubble:nth-child(3) { width:18px; height:18px; left:55%;  bottom:-25px; animation-duration:7s; animation-delay:0.4s; }
+    .card-bubble:nth-child(4) { width:10px; height:10px; left:72%;  bottom:-15px; animation-duration:5s; animation-delay:2s;   }
+    .card-bubble:nth-child(5) { width:26px; height:26px; left:85%;  bottom:-35px; animation-duration:8s; animation-delay:0.8s; }
+    @keyframes card-rise {
+      0%  { transform:translateY(0);      opacity:0;   }
+      10% { opacity:0.8; }
+      90% { opacity:0.4; }
+      100%{ transform:translateY(-520px); opacity:0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .card-bubble { animation:none; opacity:0; } }
+
+    /* Volver */
+    .back-btn {
+      align-self: flex-start;
+      display: flex; align-items: center; gap: 8px;
+      background: transparent; border: none;
+      color: #555; font-family: 'Outfit', inherit;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; padding: 6px 0; margin-bottom: 28px;
+      transition: color 0.2s; position: relative; z-index: 1;
+    }
+    .back-btn:hover { color: var(--blue); }
+    .back-arrow {
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1.5px solid #DDE3EE;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover .back-arrow { background: #F4F6FA; border-color: var(--blue); }
+
+    /* Logo */
+    .logo-wrap { margin-bottom: 20px; position: relative; z-index: 1; }
+    .logo-wrap img { width: 200px; height: auto; object-fit: contain; }
+
+    h1 {
+      font-size: clamp(20px, 5vw, 26px); font-weight: 800;
+      letter-spacing: -0.02em; text-align: center;
+      color: #0a0a0a; margin-bottom: 8px;
+      position: relative; z-index: 1;
+    }
+    .sub {
+      font-size: 13px; color: #666; text-align: center;
+      line-height: 1.65; max-width: 300px; margin-bottom: 28px;
+      position: relative; z-index: 1;
+    }
+    .sub strong { color: #0a0a0a; font-weight: 700; }
+
+    /* 6 cajas OTP */
+    .otp-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      position: relative; z-index: 1;
+      width: 100%;
+    }
+    .otp-box {
+      flex: 1;
+      max-width: 48px;
+      height: 56px;
+      border-radius: 14px;
+      border: 1.5px solid #DDE3EE;
+      background: #F4F6FA;
+      font-family: 'Outfit', inherit;
+      font-size: 22px; font-weight: 800;
+      color: #0a0a0a; text-align: center;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      caret-color: var(--blue);
+    }
+    .otp-box:focus {
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(0,104,255,0.12);
+    }
+    .otp-box.error { border-color: var(--err); }
+
+    /* Timer */
+    .timer-row {
+      font-size: 13px; color: #999; text-align: center;
+      margin-bottom: 20px; position: relative; z-index: 1;
+    }
+    .timer-row .countdown { color: var(--blue); font-weight: 700; }
+    .timer-row .resend-btn {
+      background: none; border: none; color: var(--blue);
+      font-family: 'Outfit', inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: none; text-decoration: underline;
+    }
+
+    .err-msg {
+      display: none; font-size: 12px; color: var(--err);
+      text-align: center; margin-top: -12px; margin-bottom: 10px;
+      position: relative; z-index: 1;
+    }
+    .err-msg.show { display: block; }
+
+    /* Botón */
+    .btn-continuar {
+      width: 100%; padding: 17px 20px; border-radius: 16px; border: none;
+      background-image: linear-gradient(to right, #2563EB 50%, var(--white) 50%);
+      background-size: 200% 100%; background-position: right center;
+      color: var(--blue); font-family: 'Outfit', inherit;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+      transition: background-position 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.3s, box-shadow 0.3s, color 0.3s, opacity 0.2s;
+      position: relative; z-index: 1;
+    }
+    .btn-continuar:hover { background-position: left center; color: #fff; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
+    .btn-continuar:active { transform: scale(0.97); }
+    .btn-continuar:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .spinner-inline {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2.5px solid rgba(0,104,255,0.25); border-top-color: var(--blue);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="bubbles">
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-bubble"></div><div class="card-bubble"></div>
+    <div class="card-bubble"></div><div class="card-bubble"></div>
+    <div class="card-bubble"></div>
+
+    <button class="back-btn" onclick="history.back()">
+      <span class="back-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></span>
+      Volver
+    </button>
+
+    <div class="logo-wrap">
+      <img src="/static/images/image.png" alt="Logo">
+    </div>
+
+    <h1>Ingresa tu código</h1>
+    <p class="sub">
+      Te enviamos tu código de confirmación por <strong>WhatsApp</strong>
+      al celular registrado con la cédula <strong>{{ cedula or ""”" }}</strong>.
+    </p>
+
+    <div class="otp-boxes" id="otp-boxes">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" autocomplete="one-time-code">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1">
+      <input class="otp-box" type="tel" inputmode="numeric" maxlength="1">
+    </div>
+
+    <div class="timer-row">
+      Â¿No recibiste el código? Reenviar en <span class="countdown" id="countdown">01:00</span>
+      <button class="resend-btn" id="resend-btn">Reenviar</button>
+    </div>
+
+    <div class="err-msg" id="err-msg">Ingresa el código completo.</div>
+
+    <button class="btn-continuar" id="btn" disabled>Continuar</button>
+  </div>
+
+  <script>
+    const docId  = "{{ doc_id }}";
+    const boxes  = Array.from(document.querySelectorAll('.otp-box'));
+    const btn    = document.getElementById('btn');
+    const errMsg = document.getElementById('err-msg');
+
+    boxes[0].focus();
+
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '').slice(-1);
+        if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+        updateBtn();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+          boxes[i - 1].focus();
+          boxes[i - 1].value = '';
+          updateBtn();
+        }
+      });
+      box.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+        text.split('').forEach((ch, j) => { if (boxes[j]) boxes[j].value = ch; });
+        boxes[Math.min(text.length, 5)].focus();
+        updateBtn();
+      });
+    });
+
+    function getCode() { return boxes.map(b => b.value).join(''); }
+    function updateBtn() {
+      const full = getCode().length === 6;
+      btn.disabled = !full;
+    }
+
+    // Countdown
+    let seconds = 60;
+    const countdownEl = document.getElementById('countdown');
+    const resendBtn   = document.getElementById('resend-btn');
+    const timer = setInterval(() => {
+      seconds--;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      countdownEl.textContent = `${m}:${s}`;
+      if (seconds <= 0) {
+        clearInterval(timer);
+        countdownEl.style.display = 'none';
+        resendBtn.style.display = 'inline';
+      }
+    }, 1000);
+
+    resendBtn.addEventListener('click', () => {
+      resendBtn.style.display = 'none';
+      countdownEl.style.display = '';
+      seconds = 60;
+      countdownEl.textContent = '01:00';
+    });
+
+    btn.addEventListener('click', async () => {
+      const otp = getCode();
+      if (otp.length < 6) { errMsg.classList.add('show'); return; }
+      errMsg.classList.remove('show');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-inline"></span> Verificando"¦';
+      try {
+        const res = await fetch('/api/guardar-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ doc_id: docId, otp }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        window.location.href = \/loading/\\;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Continuar';
+        alert('Error de conexión. Por favor intenta de nuevo.');
+      }
+    });
+  </script>
+
+</body>
+</html>
+
