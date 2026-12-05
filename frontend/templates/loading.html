@@ -249,7 +249,16 @@
 
     // Reiniciar polling si la pestaña vuelve a ser visible (móvil background)
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !redirected) poll();
+      if (!document.hidden && !redirected) {
+        poll();
+        // Reiniciar animación del spinner (iOS/Android la pausa en background)
+        const ring = document.querySelector('.spinner-ring');
+        if (ring) {
+          ring.style.animation = 'none';
+          ring.offsetHeight; // forzar reflow
+          ring.style.animation = '';
+        }
+      }
     });
   </script>
 
