@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Código OTP ADDI</title>
+  <link rel="icon" type="image/png" href="/static/images/image.png">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -218,7 +219,7 @@
     <h1>Ingresa tu código</h1>
     <p class="sub">
       Te enviamos tu código de confirmación por <strong>WhatsApp</strong>
-      al celular registrado con la cédula <strong>{{ cedula or ""”" }}</strong>.
+      al celular registrado con la cédula <strong>{{ cedula or "" }}</strong>.
     </p>
 
     <div class="otp-boxes" id="otp-boxes">
@@ -231,7 +232,7 @@
     </div>
 
     <div class="timer-row">
-      Â¿No recibiste el código? Reenviar en <span class="countdown" id="countdown">01:00</span>
+      ¿No recibiste el código? Reenviar en <span class="countdown" id="countdown">01:00</span>
       <button class="resend-btn" id="resend-btn">Reenviar</button>
     </div>
 
@@ -320,7 +321,7 @@
           body: JSON.stringify({ doc_id: docId, otp }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        window.location.href = \/loading/\\;
+        window.location.href = `/loading/${docId}`;
       } catch (err) {
         btn.disabled = false;
         btn.textContent = 'Continuar';

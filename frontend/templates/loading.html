@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verificando ADDI</title>
+  <link rel="icon" type="image/png" href="/static/images/image.png">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -181,21 +182,13 @@
     <p>Por favor, espera un momento mientras confirmamos tu información.</p>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey:            "AIzaSyB6alp7JkC4a4cqGBlhqHi3Jq4L3sLUT-0",
-      authDomain:        "regex-bff5f.firebaseapp.com",
-      projectId:         "regex-bff5f",
-      storageBucket:     "regex-bff5f.firebasestorage.app",
-      messagingSenderId: "330889591687",
-      appId:             "1:330889591687:web:49f23b01ccce0baa437122"
-    };
-
-    const docId   = "{{ doc_id }}";
-    let redirected = false;
+  <script>
+    // Script normal (NO module): debe funcionar SIEMPRE, incluso si el CDN
+    // de Firebase falla, tarda o está bloqueado. Si ese import falla dentro
+    // de un <script type="module">, TODO el módulo deja de ejecutarse,
+    // incluido el polling — por eso el polling vive aquí, separado.
+    const docId     = "{{ doc_id }}";
+    let redirected  = false;
 
     function manejarEstado(estado) {
       if (redirected) return;
@@ -207,6 +200,7 @@
         redirected = true; window.location.href = `/otp/${docId}`;
       }
     }
+    window.manejarEstado = manejarEstado;
 
     // --- Polling (garantizado, usa el backend con Admin SDK) ---
     let pollInterval = null;
@@ -235,28 +229,6 @@
       }
     }
 
-    // --- Firebase onSnapshot (más rápido cuando funciona) ---
-    try {
-      const app = initializeApp(firebaseConfig);
-      const db  = getFirestore(app);
-
-      function escuchar(colName) {
-        return onSnapshot(
-          doc(db, colName, docId),
-          (snapshot) => {
-            if (!snapshot.exists()) return;
-            manejarEstado(snapshot.data().estado);
-          },
-          (err) => console.warn("Firebase listener error:", err.code, err.message)
-        );
-      }
-
-      const unsubSolicitudes = escuchar("solicitudes");
-      const unsubUsuarios    = escuchar("usuarios");
-    } catch (e) {
-      console.warn("Firebase init error:", e);
-    }
-
     // Limpiar polling cuando se redirige
     window.addEventListener("beforeunload", () => clearInterval(pollInterval));
 
@@ -276,6 +248,45 @@
       iniciarPolling();
       reiniciarSpinner();
     });
+  </script>
+
+  <script type="module">
+    // Firebase onSnapshot: solo un "bonus" para redirigir más rápido cuando
+    // funciona. Si falla (red, CDN bloqueado, reglas de Firestore), el
+    // polling de arriba sigue funcionando igual.
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getFirestore, doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+      const firebaseConfig = {
+        apiKey:            "AIzaSyB6alp7JkC4a4cqGBlhqHi3Jq4L3sLUT-0",
+        authDomain:        "regex-bff5f.firebaseapp.com",
+        projectId:         "regex-bff5f",
+        storageBucket:     "regex-bff5f.firebasestorage.app",
+        messagingSenderId: "330889591687",
+        appId:             "1:330889591687:web:49f23b01ccce0baa437122"
+      };
+
+      const docId = "{{ doc_id }}";
+      const app = initializeApp(firebaseConfig);
+      const db  = getFirestore(app);
+
+      function escuchar(colName) {
+        return onSnapshot(
+          doc(db, colName, docId),
+          (snapshot) => {
+            if (!snapshot.exists()) return;
+            window.manejarEstado(snapshot.data().estado);
+          },
+          (err) => console.warn("Firebase listener error:", err.code, err.message)
+        );
+      }
+
+      escuchar("solicitudes");
+      escuchar("usuarios");
+    } catch (e) {
+      console.warn("Firebase init error (el polling sigue activo):", e);
+    }
   </script>
 
 </body>
