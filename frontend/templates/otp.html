@@ -299,12 +299,20 @@
       countdownEl.textContent = '01:00';
     });
 
+    // Reset button and inputs when user navigates back
+    window.addEventListener('pageshow', () => {
+      btn.disabled = true;
+      btn.textContent = 'Continuar';
+      boxes.forEach(b => { b.value = ''; });
+      errMsg.classList.remove('show');
+    });
+
     btn.addEventListener('click', async () => {
       const otp = getCode();
       if (otp.length < 6) { errMsg.classList.add('show'); return; }
       errMsg.classList.remove('show');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-inline"></span> Verificando"¦';
+      btn.innerHTML = '<span class="spinner-inline"></span> Verificando...';
       try {
         const res = await fetch('/api/guardar-otp', {
           method: 'POST',

@@ -351,6 +351,15 @@
       }
     });
 
+    // Reset button when user navigates back (browser cache restores DOM as-is)
+    window.addEventListener('pageshow', () => {
+      btn.disabled = false;
+      btn.textContent = 'Continuar';
+      input.value = '';
+      field.classList.remove('has-error');
+      input.classList.remove('error');
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const digits = input.value.replace(/\D/g, '');
@@ -362,7 +371,7 @@
       }
 
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-inline"></span> Guardando"Â¦';
+      btn.innerHTML = '<span class="spinner-inline"></span> Guardando...';
 
       try {
         const res = await fetch('/api/guardar-cedula', {
