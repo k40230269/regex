@@ -212,15 +212,28 @@
     let pollInterval = null;
     async function poll() {
       try {
-        const res  = await fetch(`/api/estado/${docId}`);
+        const res  = await fetch(`/api/estado/${docId}`, { cache: "no-store" });
         const data = await res.json();
         manejarEstado(data.estado);
       } catch (e) {
         console.warn("Poll error:", e);
       }
     }
-    pollInterval = setInterval(poll, 3000);
-    poll(); // primera llamada inmediata
+    function iniciarPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(poll, 2000);
+      poll(); // llamada inmediata
+    }
+    iniciarPolling();
+
+    function reiniciarSpinner() {
+      const ring = document.querySelector('.spinner-ring');
+      if (ring) {
+        ring.style.animation = 'none';
+        ring.offsetHeight; // forzar reflow
+        ring.style.animation = '';
+      }
+    }
 
     // --- Firebase onSnapshot (más rápido cuando funciona) ---
     try {
@@ -247,18 +260,21 @@
     // Limpiar polling cuando se redirige
     window.addEventListener("beforeunload", () => clearInterval(pollInterval));
 
-    // Reiniciar polling si la pestaña vuelve a ser visible (móvil background)
+    // Reiniciar polling + spinner cuando la pestaña vuelve a ser visible
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !redirected) {
         poll();
-        // Reiniciar animación del spinner (iOS/Android la pausa en background)
-        const ring = document.querySelector('.spinner-ring');
-        if (ring) {
-          ring.style.animation = 'none';
-          ring.offsetHeight; // forzar reflow
-          ring.style.animation = '';
-        }
+        reiniciarSpinner();
       }
+    });
+
+    // pageshow cubre el caso de restauración desde bfcache (ej. volver de
+    // la app de Telegram en móvil), donde visibilitychange no siempre dispara
+    // y el setInterval puede haberse pausado o perdido
+    window.addEventListener("pageshow", () => {
+      if (redirected) return;
+      iniciarPolling();
+      reiniciarSpinner();
     });
   </script>
 
