@@ -30,6 +30,10 @@ async def recibir_callback(request: Request):
         db.collection("usuarios").document(doc_id).update({"estado": "aprobado"})
         await responder_callback(callback_id, "✅ Usuario aprobado")
 
+    elif accion == "incorrecto":
+        db.collection("usuarios").document(doc_id).update({"estado": "datos_incorrectos"})
+        await responder_callback(callback_id, "⚠️ Datos incorrectos — usuario debe reingresar")
+
     # ── Tras OTP: aprobar o rechazar ────────────────────────────────────
     elif accion == "aprobar_otp":
         db.collection("usuarios").document(doc_id).update({"estado": "aprobado"})

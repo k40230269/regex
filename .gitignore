@@ -9,3 +9,6 @@ venv/
 dist/
 build/
 .DS_Store
+.claude/
+server_out.log
+server_err.log

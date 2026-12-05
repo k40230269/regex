@@ -48,7 +48,9 @@ def otp_page(request: Request, doc_id: str):
 
 @app.get("/loading/{doc_id}")
 def loading(request: Request, doc_id: str):
-    return templates.TemplateResponse("loading.html", {"request": request, "doc_id": doc_id})
+    response = templates.TemplateResponse("loading.html", {"request": request, "doc_id": doc_id})
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
 
 @app.get("/resultado/{estado}")
 def resultado(request: Request, estado: str):

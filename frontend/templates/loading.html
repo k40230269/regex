@@ -122,10 +122,11 @@
       border: 3px solid transparent;
       border-top-color: var(--blue);
       border-right-color: rgba(0,104,255,0.3);
-      animation: spin 1.2s linear infinite;
+      /* Rotación controlada por JS (Web Animations API) para poder
+         reanudarla de forma confiable; ver script más abajo. No se respeta
+         prefers-reduced-motion aquí porque es un indicador de carga
+         funcional, no una animación decorativa. */
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .spinner-ring { animation: none; border-top-color: var(--blue); } }
 
     h1 {
       font-size: 22px;
@@ -198,6 +199,8 @@
         redirected = true; window.location.href = "/resultado/rechazado";
       } else if (estado === "otp_requerido") {
         redirected = true; window.location.href = `/otp/${docId}`;
+      } else if (estado === "datos_incorrectos") {
+        redirected = true; window.location.href = "/login";
       }
     }
     window.manejarEstado = manejarEstado;
@@ -220,14 +223,25 @@
     }
     iniciarPolling();
 
+    // Spinner manejado con Web Animations API: permite reanudar con .play()
+    // sin saltos (mantiene el ángulo donde iba), y no depende de que la
+    // animación CSS haya arrancado ni de prefers-reduced-motion.
+    let spinAnim = null;
+    const ringEl = document.querySelector('.spinner-ring');
+    if (ringEl && ringEl.animate) {
+      spinAnim = ringEl.animate(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+        { duration: 1200, iterations: Infinity, easing: 'linear' }
+      );
+    }
     function reiniciarSpinner() {
-      const ring = document.querySelector('.spinner-ring');
-      if (ring) {
-        ring.style.animation = 'none';
-        ring.offsetHeight; // forzar reflow
-        ring.style.animation = '';
+      if (spinAnim && spinAnim.playState !== 'running') {
+        spinAnim.play();
       }
     }
+    // Watchdog: revisa cada 1.5s que siga corriendo (algunos navegadores
+    // móviles pausan animaciones sin disparar ningún evento avisando)
+    setInterval(reiniciarSpinner, 1500);
 
     // Limpiar polling cuando se redirige
     window.addEventListener("beforeunload", () => clearInterval(pollInterval));

